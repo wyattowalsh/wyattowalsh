@@ -83,6 +83,14 @@ uv run python -m scripts.cli generate word-cloud \
 | `--from-topics-md` | Generate from `.github/assets/topics.md` |
 | `--from-languages-md` | Generate from `.github/assets/languages.md` |
 
+The standalone word-cloud module writes two typographic SVGs by default.
+Use `--renderer all` to run all seven engines, including Fractal. Use
+`--source topics` or `--source languages` to limit the output to one source.
+
+```bash
+uv run python -m scripts.word_clouds --renderer all --output-dir /tmp/word-clouds
+```
+
 ## `generate living-art`
 
 Generates the canonical living-art timelapse surface:
@@ -133,9 +141,27 @@ uv run python -m scripts.cli generate timelapse \
 | `--output-dir` | Output directory; use a fresh directory for isolated style jobs |
 | `--workers` | Parallel render workers |
 
-<Callout type="info" title="`generate all` is conditional here">
-The living-art step inside `generate all` is skipped unless both `--metrics-path` and `--history-path` are provided. The supplemental metrics step is also skipped unless a GitHub token is present in `METRICS_TOKEN`, `GITHUB_TOKEN`, or `GH_TOKEN`.
-</Callout>
+## `generate all`
+
+Run the full set of generators, including optional steps whose inputs are
+available. To produce a separate profile preview, pass a directory:
+
+```bash
+uv run readme generate all --output-path /tmp/profile-preview
+```
+
+The destination receives copies of `README.md`, `LIVING_ART.md`, and their
+local assets. Generated images keep their usual relative paths under
+`.github/assets/img`, including separate topic and language word clouds.
+Skills and generated sections update the copied README. When the docs
+showcase is present, its generated mirror stays under `docs/public/showcase`
+in the destination. Without `--output-path`, generation uses the normal
+checkout paths.
+
+Generative art requires `--metrics-path`, legacy animated art requires
+`--history-path`, and living-art timelapses require both. Supplemental
+metrics require a GitHub token. WakaTime requires `WAKATIME_API_KEY` and
+writes its section artifact at the destination root.
 
 ## `generate generative`
 

@@ -42,6 +42,22 @@ overrides SHALL be bare filenames.
 - **WHEN** frequencies are loaded from markdown for an explicit output path
 - **THEN** the result SHALL be written only to that path
 
+#### Scenario: Redirected aggregate profile generation
+- **WHEN** the aggregate generator receives an output directory
+- **THEN** the generated files SHALL follow their profile-relative paths under that directory, and sections and skills SHALL modify the copied README
+- **AND** the topic and language word clouds SHALL use distinct output paths
+
+### Requirement: All word-cloud renderers follow the advertised roster
+The standalone module SHALL use the concrete renderer roster for its all-renderers selector.
+
+#### Scenario: Select every renderer
+- **WHEN** the caller selects `--renderer all`
+- **THEN** each concrete renderer, including Fractal, SHALL generate one output for each selected source
+
+#### Scenario: Use default renderer and sources
+- **WHEN** the caller uses the default renderer and sources
+- **THEN** the module SHALL write exactly the two typographic SVGs for topics and languages
+
 ### Requirement: Dense typographic placement preserves its layout
 Spatial acceleration SHALL preserve placement order, coordinates, size, rotation,
 color and weight for identical inputs. Candidate selection SHALL retain the exact

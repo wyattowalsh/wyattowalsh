@@ -445,9 +445,32 @@ def test_high_level_generation_all_renderers_and_legacy_entrypoints(
 
     monkeypatch.setattr(generate, "generate_word_cloud", fake_generate_word_cloud)
     outputs = generate.generate_all(renderer="all", output_dir=tmp_path)
+    expected = [
+        (source, renderer)
+        for renderer in (
+            "classic",
+            "wordle",
+            "clustered",
+            "typographic",
+            "shaped",
+            "fractal",
+            "metaheuristic-anim",
+        )
+        for source in ("topics", "languages")
+    ]
+    assert emitted == expected
+    assert len(outputs) == len(set(outputs)) == 14
+
+    emitted.clear()
+    monkeypatch.setattr(
+        sys, "argv", ["word-cloud", "--renderer", "all", "--source", "topics"]
+    )
+    monkeypatch.setattr(sys, "path", sys.path.copy())
+    generate.main()
+    assert emitted == [pair for pair in expected if pair[0] == "topics"]
+
     generate.get_topics_word_cloud()
     generate.get_languages_word_cloud()
-    assert len(outputs) == 12
     assert emitted[-2:] == [("topics", "classic"), ("languages", "classic")]
 
 

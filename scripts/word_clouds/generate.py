@@ -3,7 +3,8 @@
 Supports two modes:
   - "typographic" (default): fit-all SVG sized by starred-repo volume
   - "classic": bitmap PNG via the ``wordcloud`` library (legacy)
-  - "wordle" | "clustered" | "shaped" | "metaheuristic-anim": other SVG engines
+  - "wordle" | "clustered" | "shaped" | "fractal" | "metaheuristic-anim":
+    other SVG engines
 
 Usage:
     python -m scripts.word_clouds                          # typographic SVG
@@ -20,7 +21,7 @@ import sys
 import xml.etree.ElementTree as ET
 from collections.abc import Mapping
 from pathlib import Path
-from typing import Any, Literal, cast
+from typing import Any, Literal, cast, get_args
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -59,16 +60,8 @@ LANGUAGES_MD_PATH = Path(".github/assets/languages.md")
 TOPICS_MD_PATH = Path(".github/assets/topics.md")
 PROFILE_IMG_OUTPUT_DIR = Path(".github/assets/img")
 
-RENDERER_CHOICES: list[str] = [
-    "classic",
-    "wordle",
-    "clustered",
-    "typographic",
-    "shaped",
-    "fractal",
-    "metaheuristic-anim",
-    "all",
-]
+_CONCRETE_RENDERERS = cast(tuple[str, ...], get_args(RendererName))
+RENDERER_CHOICES: list[str] = [*_CONCRETE_RENDERERS, "all"]
 
 # Shipped profile clouds: CI `generate word-cloud --from-*-md` inherits this
 # via WordCloudSettings / generate_word_cloud unless a renderer is overridden.
@@ -362,28 +355,19 @@ def generate_all(
     width: int = DEFAULT_WIDTH,
     height: int = DEFAULT_HEIGHT,
     output_dir: str | Path | None = None,
+    *,
+    sources: tuple[str, ...] = SHIPPED_WORD_CLOUD_SOURCES,
 ) -> list[Path]:
-    """Generate the shipped topics + languages clouds.
+    """Generate clouds for the selected sources and renderer.
 
     The public default is exactly two SVGs (typographic × those sources).
     If renderer is ``"all"``, also writes every local renderer variant.
     """
-    renderers = (
-        [
-            "classic",
-            "wordle",
-            "clustered",
-            "typographic",
-            "shaped",
-            "metaheuristic-anim",
-        ]
-        if renderer == "all"
-        else [renderer]
-    )
+    renderers = _CONCRETE_RENDERERS if renderer == "all" else (renderer,)
 
     outputs: list[Path] = []
     for r in renderers:
-        for source in SHIPPED_WORD_CLOUD_SOURCES:
+        for source in sources:
             out = generate_word_cloud(
                 source=source,
                 renderer=r,
@@ -678,12 +662,15 @@ def main() -> None:
     if str(_SCRIPT_DIR) not in sys.path:
         sys.path.insert(0, str(_SCRIPT_DIR))
 
-    if args.source == "both":
+    if args.source == "both" or args.renderer == "all":
         outputs = generate_all(
             renderer=args.renderer,
             width=args.width,
             height=args.height,
             output_dir=args.output_dir,
+            sources=SHIPPED_WORD_CLOUD_SOURCES
+            if args.source == "both"
+            else (args.source,),
         )
     else:
         out = generate_word_cloud(

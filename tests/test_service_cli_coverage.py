@@ -1421,6 +1421,9 @@ def test_generate_all_orchestrates_success_failure_and_skips(
             return command
 
     monkeypatch.setattr(all_cmd, "_cmds", lambda: Commands())
+    monkeypatch.setattr(all_cmd, "_generate_skills", lambda **_: None)
+    monkeypatch.setattr(all_cmd, "_generate_bundle_readme", lambda *_: None)
+    monkeypatch.setattr(all_cmd, "_generate_animated", lambda **_: None)
     monkeypatch.setenv("GITHUB_TOKEN", "token")
     all_cmd.all_assets(
         output_path=tmp_path,

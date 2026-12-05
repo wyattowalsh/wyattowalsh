@@ -172,18 +172,42 @@ def animated(
     ] = True,
 ) -> None:
     """Generate legacy animated living-art outputs via the compatibility module."""
+    if output_path is not None:
+        logger.info(
+            "Animated art ignores --output-path and writes to .github/assets/img: {}",
+            output_path,
+        )
+    _generate_animated(
+        config_path=config_path,
+        profile=profile,
+        metrics_path=metrics_path,
+        history_path=history_path,
+        frames=frames,
+        size=size,
+        only=only,
+        svg=svg,
+    )
+
+
+def _generate_animated(
+    *,
+    config_path: Path | None,
+    profile: str,
+    metrics_path: Path | None,
+    history_path: Path | None,
+    frames: int = 7,
+    size: int = 400,
+    only: str | None = None,
+    svg: bool = True,
+    output_dir: Path | None = None,
+) -> None:
+    """Run the legacy animator in its original or an explicit bundle directory."""
     _load_project_config(config_path)
 
     from ...art import animate as animate_module
 
     if only is not None:
         _selected_living_art_styles(only)
-
-    if output_path is not None:
-        logger.info(
-            "Animated art ignores --output-path and writes to .github/assets/img: {}",
-            output_path,
-        )
 
     argv = [
         "animate",
@@ -202,6 +226,10 @@ def animated(
         argv.extend(["--metrics-path", str(metrics_path)])
     if history_path is not None:
         argv.extend(["--history-path", str(history_path)])
+
+    if output_dir is not None:
+        animate_module.main(argv[1:], output_dir=output_dir)
+        return
 
     repo_root = Path(__file__).resolve().parents[3]
     previous_cwd = Path.cwd()

@@ -1095,7 +1095,12 @@ class ReadmeSectionGenerator:
                 output_dir=self.settings.svg.output_dir
             )
 
-    def generate(self, *, require_markers: bool = False) -> Path:
+    def generate(
+        self,
+        *,
+        require_markers: bool = False,
+        separator_output_dir: Path | None = None,
+    ) -> Path:
         """Render dynamic sections and inject them into README."""
         readme_path = Path(self.settings.readme_path)
         if not readme_path.exists():
@@ -1152,7 +1157,10 @@ class ReadmeSectionGenerator:
             )
         content = self._inject_block(content, self.BLOG_START, self.BLOG_END, blog)
         content = self._postprocess_static_sections(content, readme_path=readme_path)
-        generate_separators()
+        if separator_output_dir is None:
+            generate_separators()
+        else:
+            generate_separators(output_dir=separator_output_dir)
         if contacts is not None:
             replace_family(
                 profile_directory(self.settings.svg.output_dir),

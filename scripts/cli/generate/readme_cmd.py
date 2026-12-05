@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import os
+from contextlib import chdir
 from pathlib import Path
 from typing import Annotated, Any
 
 import typer
 
+from ...config import ReadmeSectionsSettings
 from ._common import (
     DEFAULT_SKILLS_PATH,
     ReadmeCardVariant,
@@ -41,6 +43,15 @@ def skills(
     ] = None,
 ) -> None:
     """Generate shields.io technology badges and inject into README."""
+    _generate_skills(config_path=config_path, skills_path=skills_path)
+
+
+def _generate_skills(
+    *,
+    config_path: Path | None,
+    skills_path: Path | None,
+    readme_path: Path | None = None,
+) -> None:
     _load_project_config(config_path)  # validate config exists
 
     from ...skills import SkillsBadgeGenerator
@@ -53,6 +64,10 @@ def skills(
         console.print(f"[bold red]Error:[/bold red] {e}")
         raise typer.Exit(code=1)
 
+    if readme_path is not None:
+        skills_settings = skills_settings.model_copy(
+            update={"readme_path": str(readme_path)}
+        )
     generator = SkillsBadgeGenerator(settings=skills_settings)
     try:
         result_path = generator.generate(strict=True)
@@ -61,6 +76,27 @@ def skills(
         console.print(f"[bold red]Error:[/bold red] {exc}")
         raise typer.Exit(code=1) from exc
     console.print(f"[bold green]Skills badges injected into {result_path}[/]")
+
+
+def _load_readme_settings(config_path: Path | None) -> ReadmeSectionsSettings:
+    settings = _load_project_config(config_path).readme_sections_settings
+    if isinstance(settings, ReadmeSectionsSettings):
+        return settings
+    return ReadmeSectionsSettings.model_validate(settings or {})
+
+
+def _generate_bundle_readme(config_path: Path, root: Path) -> None:
+    card_dir = Path(".github/assets/img/readme")
+    settings = _load_readme_settings(config_path)
+    bundle_settings = settings.model_copy(
+        update={
+            "readme_path": "README.md",
+            "svg": settings.svg.model_copy(update={"output_dir": str(card_dir)}),
+        }
+    )
+    # The renderer embeds its configured card paths as Markdown URLs.
+    with chdir(root):
+        _write_readme_sections(bundle_settings, separator_output_dir=card_dir)
 
 
 # ---------------------------------------------------------------------------
@@ -284,17 +320,7 @@ def readme_sections(
     ] = None,
 ) -> None:
     """Generate dynamic README sections (badges, projects, blog posts)."""
-    from ...config import ReadmeSectionsSettings
-    from ...readme_sections import ReadmeSectionGenerator
-
-    proj_config = _load_project_config(config_path)
-
-    readme_settings_raw = proj_config.readme_sections_settings
-    readme_settings = (
-        readme_settings_raw
-        if isinstance(readme_settings_raw, ReadmeSectionsSettings)
-        else ReadmeSectionsSettings.model_validate(readme_settings_raw or {})
-    )
+    readme_settings = _load_readme_settings(config_path)
     if output_path:
         readme_settings = readme_settings.model_copy(
             update={"readme_path": str(output_path)}
@@ -349,9 +375,24 @@ def readme_sections(
             }
         )
 
-    generator = ReadmeSectionGenerator(settings=readme_settings)
+    _write_readme_sections(readme_settings)
+
+
+def _write_readme_sections(
+    settings: ReadmeSectionsSettings,
+    *,
+    separator_output_dir: Path | None = None,
+) -> None:
+    from ...readme_sections import ReadmeSectionGenerator
+
+    generator = ReadmeSectionGenerator(settings=settings)
     try:
-        result_path = generator.generate(require_markers=True)
+        if separator_output_dir is None:
+            result_path = generator.generate(require_markers=True)
+        else:
+            result_path = generator.generate(
+                require_markers=True, separator_output_dir=separator_output_dir
+            )
     except FileNotFoundError as exc:
         logger.error("README section generation failed: {exc}", exc=exc)
         console.print(f"[bold red]Error:[/bold red] {exc}")

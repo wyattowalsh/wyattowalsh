@@ -348,9 +348,13 @@ def _publish_growth_gif(
     return size_kb
 
 
-def main() -> None:
+def main(
+    argv: list[str] | None = None,
+    *,
+    output_dir: Path = Path(".github/assets/img"),
+) -> None:
     opts = parse_cli_args(
-        sys.argv[1:],
+        sys.argv[1:] if argv is None else argv,
         extra_keys={
             "frames": int,
             "size": int,
@@ -376,12 +380,10 @@ def main() -> None:
 
     fixed_seed = seed_hash(target)
     target_mat = compute_maturity(target)
-    out_dir = Path(".github/assets/img")
-    out_dir.mkdir(parents=True, exist_ok=True)
+    output_dir.mkdir(parents=True, exist_ok=True)
 
     all_generators: dict[str, tuple[str, Callable[..., str]]] = {
-        key: (f"{key}-growth", _GROWTH_GENERATORS[key])
-        for key in CANDIDATE_STYLE_KEYS
+        key: (f"{key}-growth", _GROWTH_GENERATORS[key]) for key in CANDIDATE_STYLE_KEYS
     }
     if only is not None and only in all_generators:
         generators = {only: all_generators[only]}
@@ -441,7 +443,7 @@ def main() -> None:
             animated_svg = _build_stacked_svg(
                 frame_svgs, delays, total_duration=total_dur
             )
-            out_path = out_dir / f"{slug}-animated.svg"
+            out_path = output_dir / f"{slug}-animated.svg"
             out_path.write_text(animated_svg, encoding="utf-8")
             size_kb = out_path.stat().st_size // 1024
             logger.info(
@@ -510,7 +512,7 @@ def main() -> None:
                 durations.append(350)  # Act 3: dramatic but not rushed
         durations[-1] = 2000  # Hold final frame
 
-        out_path = out_dir / f"{slug}.gif"
+        out_path = output_dir / f"{slug}.gif"
         size_kb = _publish_growth_gif(pal_imgs, durations, out_path)
         logger.info("{}: {} KB -> {}", slug, size_kb, out_path)
 

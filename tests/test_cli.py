@@ -1375,6 +1375,163 @@ def test_generate_all_passes_metrics_and_history_to_animated_art(
     assert captured["profile"] == "wyattowalsh"
 
 
+@pytest.mark.parametrize("optional", [False, True])
+def test_generate_all_keeps_redirected_profile_outputs_together(
+    runner: CliRunner,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    optional: bool,
+) -> None:
+    from scripts.art import animate
+    from scripts.readme_sections import ReadmeSectionGenerator as Sections
+    from scripts.skills import SkillsBadgeGenerator as Skills
+
+    source = tmp_path / "source"
+    source_images = source / ".github/assets/img"
+    source_images.mkdir(parents=True)
+    source_showcase = source / "docs/public/showcase"
+    source_showcase.mkdir(parents=True)
+    monkeypatch.chdir(source)
+    template = "\n".join(
+        f"{start}\nReplace me\n{end}"
+        for start, end in (
+            (Sections.TOP_BADGES_START, Sections.TOP_BADGES_END),
+            (Sections.FEATURED_START, Sections.FEATURED_END),
+            (Sections.BLOG_START, Sections.BLOG_END),
+            (Skills.MARKER_START, Skills.MARKER_END),
+        )
+    )
+    (source / "README.md").write_text(template, encoding="utf-8")
+    (source / "LIVING_ART.md").write_text("# Gallery\n", encoding="utf-8")
+    (source_images / "banner.svg").write_text("<svg id='pinned'/>", encoding="utf-8")
+    (source / "skills.yaml").write_text("categories: []\n", encoding="utf-8")
+    monkeypatch.setattr(generate_cmd, "load_config", lambda _path: ProjectConfig())
+    monkeypatch.setattr(Sections, "_render_blog_posts", lambda _self: "Local article")
+    monkeypatch.setattr("scripts.readme_separators._OUT_DIR", source_images / "readme")
+
+    def _write_target(output_path: Path, **_kwargs: object) -> None:
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_bytes(b"rendered")
+
+    def _write_optional(output_path: Path, **_kwargs: object) -> None:
+        _write_target(output_path / "generative.svg")
+
+    def _write_metrics(manifest_path: Path, **_kwargs: object) -> None:
+        _write_target(manifest_path)
+
+    def _write_animated(argv: list[str], *, output_dir: Path) -> None:
+        assert "--history-path" in argv
+        _write_target(output_dir / "legacy.svg")
+
+    def _write_living(output_dir: Path, **kwargs: object) -> None:
+        assert Path(str(kwargs["history_path"])).is_file()
+        _write_target(output_dir / "living-art-manifest.json")
+        _write_target(Path("docs/public/showcase/living-art-preview.html"))
+
+    monkeypatch.setattr(generate_cmd, "banner", _write_target)
+    monkeypatch.setattr(generate_cmd, "qr", _write_target)
+    monkeypatch.setattr(generate_cmd, "word_cloud", _write_target)
+    monkeypatch.setattr(generate_cmd, "generative_art", _write_optional)
+    monkeypatch.setattr(generate_cmd, "supplemental_metrics", _write_metrics)
+    monkeypatch.setattr(animate, "main", _write_animated)
+    monkeypatch.setattr(generate_cmd, "living_art", _write_living)
+    monkeypatch.setattr(
+        generate_cmd,
+        "wakatime",
+        lambda output_dir: _write_target(output_dir / "waka-section.md"),
+    )
+    for key in ("METRICS_TOKEN", "GH_TOKEN", "GITHUB_TOKEN", "WAKATIME_API_KEY"):
+        monkeypatch.delenv(key, raising=False)
+
+    destination = tmp_path / "bundle"
+    if not optional:
+        stale_images = destination / ".github/assets/img"
+        stale_images.mkdir(parents=True)
+        (destination / "README.md").write_text("Stale README", encoding="utf-8")
+        (destination / "LIVING_ART.md").write_text("Stale gallery", encoding="utf-8")
+        (destination / "keep.txt").write_text("Unmanaged", encoding="utf-8")
+        (stale_images / "wordcloud_typographic_by_topics.svg").write_bytes(b"stale")
+    args = ["generate", "all", "--output-path", str(destination)]
+    if optional:
+        (source / "metrics.json").write_text("{}", encoding="utf-8")
+        (source / "history.json").write_text("{}", encoding="utf-8")
+        args.extend(
+            ("--metrics-path", "metrics.json", "--history-path", "history.json")
+        )
+        monkeypatch.setenv("GITHUB_TOKEN", "test-token")
+        monkeypatch.setenv("WAKATIME_API_KEY", "test-key")
+
+    before = {file: file.read_bytes() for file in source.rglob("*") if file.is_file()}
+    result = runner.invoke(app, args)
+
+    assert result.exit_code == 0, (result.stdout, result.exception)
+    assert Path.cwd() == source
+    assert before == {
+        file: file.read_bytes() for file in source.rglob("*") if file.is_file()
+    }
+    assert (destination / "LIVING_ART.md").read_text(encoding="utf-8") == "# Gallery\n"
+    readme = (destination / "README.md").read_text(encoding="utf-8")
+    assert "Local article" in readme
+    assert "Replace me" not in readme
+    image_dir = destination / ".github/assets/img"
+    assert {file.name for file in image_dir.glob("wordcloud*")} == {
+        "wordcloud_typographic_by_topics.svg",
+        "wordcloud_typographic_by_languages.svg",
+    }
+    assert (image_dir / "banner.svg").read_bytes() == b"rendered"
+    assert (image_dir / "qr.png").read_bytes() == b"rendered"
+    assert (
+        image_dir / "wordcloud_typographic_by_topics.svg"
+    ).read_bytes() == b"rendered"
+    if not optional:
+        assert (destination / "keep.txt").read_text(encoding="utf-8") == "Unmanaged"
+    assert any((image_dir / "readme").glob("*.svg"))
+    for artifact in (
+        image_dir / "generative.svg",
+        image_dir / "legacy.svg",
+        image_dir / "living-art-manifest.json",
+        image_dir / "metrics-supplemental.manifest.json",
+        destination / "waka-section.md",
+        destination / "docs/public/showcase/living-art-preview.html",
+    ):
+        assert artifact.is_file() == optional
+
+
+@pytest.mark.parametrize(
+    "invalid", ["file-root", "source-root", "linked-output", "linked-input"]
+)
+def test_generate_all_validates_directory_before_running_generators(
+    runner: CliRunner,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    invalid: str,
+) -> None:
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "README.md").write_text("Source README\n", encoding="utf-8")
+    monkeypatch.chdir(source)
+    monkeypatch.setattr(generate_cmd, "load_config", lambda _path: ProjectConfig())
+    banner = MagicMock()
+    monkeypatch.setattr(generate_cmd, "banner", banner)
+    destination = tmp_path / "bundle"
+    if invalid == "file-root":
+        destination.write_bytes(b"leave this alone")
+    elif invalid == "source-root":
+        destination = source
+    elif invalid == "linked-output":
+        destination.mkdir()
+        (destination / ".github").symlink_to(source, target_is_directory=True)
+    else:
+        (source / ".github").symlink_to(tmp_path, target_is_directory=True)
+
+    result = runner.invoke(app, ["generate", "all", "--output-path", str(destination)])
+
+    assert result.exit_code == 1
+    assert "Invalid output directory" in result.stdout
+    banner.assert_not_called()
+    assert (source / "README.md").read_text(encoding="utf-8") == "Source README\n"
+
+
 def test_generate_all_passes_profile_to_living_art(
     runner: CliRunner,
     monkeypatch: pytest.MonkeyPatch,

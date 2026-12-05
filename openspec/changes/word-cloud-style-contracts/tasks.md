@@ -16,3 +16,4 @@
 - [x] 3.1 Convert both strict xfails into passing contracts
 - [x] 3.2 Run dedicated tests, Ruff, ty, and diff validation
 - [x] 3.3 Update word-cloud and testing documentation
+- [x] 3.4 Verify the aggregate profile directory and standalone renderer roster
