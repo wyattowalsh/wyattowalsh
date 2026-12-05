@@ -95,14 +95,14 @@ staging any profile-asset commit. This worker never commits or pushes.
 
 ### `update-readme-wakatime`
 
-The first-party `generate wakatime` collector uploads `waka-section.md` with its
-`wakatime.svg` card. When `WAKATIME_API_KEY` is absent, it uploads only
+The first-party `generate wakatime` collector uploads `waka-section.md` with
+the WakaTime card family. When `WAKATIME_API_KEY` is absent, it uploads only
 `waka-section.skipped`. The producer has read-only repository permissions.
 
 ### `generate-profile-metrics`
 
-Production profile metrics are first-party supplemental cards. The job no longer
-runs [`lowlighter/metrics`](https://github.com/lowlighter/metrics).
+The first-party supplemental metrics collector uses the run-scoped
+`GITHUB_TOKEN` for its GitHub requests.
 
 | Asset | Ownership | Source |
 |---|---|---|
@@ -133,7 +133,10 @@ Probe renders three SVGs (`metrics.probe.primary.svg`, `.additional.svg`, `.extr
 
 The probe keeps its SVGs on the runner and reports marker counts in the job
 summary. Failed renders or validation fail the job. The lowlighter steps use
-the run-scoped GitHub token.
+the run-scoped GitHub token. The first-party credential check optionally sends
+`METRICS_TOKEN` to GitHub's `GET /user` endpoint and uses the result to decide
+whether to attempt the traffic, notable-repository, stargazer, and stars
+diagnostics.
 
 ### Annotation and fallback hygiene
 
@@ -214,8 +217,10 @@ After applying the other isolated artifacts and WakaTime markers, it runs:
 The finalizer downloads the starred lists into `.github/assets`. Profile assets,
 living art, supplemental metrics and WakaTime each have a dedicated runner-temp
 directory. Before applying either metrics artifact, the finalizer validates
-both inventories. A WakaTime skip removes the previous SVG and its README
-image while preserving the section markers for the next run.
+both inventories. On a WakaTime skip, the finalizer retains a complete, valid
+prior card family and restores its README pointer. If no prior files exist, it
+empties the WakaTime section and preserves the markers. A partial or invalid
+prior family stops publication before files are applied.
 
 The finalizer commits changes in this order.
 
@@ -226,20 +231,28 @@ The finalizer commits changes in this order.
 5. `README.md`, the dynamic README SVGs in `.github/assets/img/readme`, and the
    featured-projects manifests and cards in that directory and the docs showcase.
 
+## Docs Preview builds
+
+Vercel compares the current commit with the last successful deployment on the
+same branch. A change confined to the root profile files or generated
+`docs/public/showcase/` assets can reuse the last docs deployment. A docs
+source change earlier in a multi-commit push still triggers a build. The first
+deployment and any deployment with an unavailable or unrelated base also build.
+
 ## Secrets used by the workflow
 
 | Secret | Used by | Notes |
 |---|---|---|
-| `GITHUB_TOKEN` | All jobs | Auto-provided by Actions |
-| `METRICS_TOKEN` | `generate-profile-metrics`, `probe-full-metrics` | Preferred: fine-grained PAT with **read** Metadata/Contents (this repo) and Profile. Classic fallback: `read:user`, `public_repo` (add `read:org` only for org/collab visibility). Do **not** grant `repo` write, admin, or workflow scopes. See `.github/SECURITY.md`. Forks can omit it; repository-aware cards then degrade or omit. |
-| `WAKATIME_API_KEY` | `update-readme-wakatime` | An absent key removes the WakaTime card and preserves its README markers |
+| `GITHUB_TOKEN` | GitHub data collectors, manual metrics diagnostics, finalizer | Auto-provided by Actions with per-job permissions |
+| `METRICS_TOKEN` | First-party credential check in `probe-full-metrics` | Optional fine-grained PAT for `GET /user`. Its validity gates optional repository and star diagnostics. See `.github/SECURITY.md`. |
+| `WAKATIME_API_KEY` | `update-readme-wakatime` | An absent key emits a skip marker. The finalizer preserves a complete prior family, empties the section when no prior files exist, and rejects a partial or invalid family. |
 | `SPOTIFY_CLIENT_ID` | `generate-profile-metrics` (supplemental step `env:` only) | Optional for the repo-owned `metrics-music.svg` supplemental card — never passed to lowlighter `with:` |
 | `SPOTIFY_CLIENT_SECRET` | `generate-profile-metrics` (supplemental step `env:` only) | Optional for the repo-owned `metrics-music.svg` supplemental card — never passed to lowlighter `with:` |
 | `SPOTIFY_REFRESH_TOKEN` | `generate-profile-metrics` (supplemental step `env:` only) | Optional for the repo-owned `metrics-music.svg` supplemental card; mint it with `uv run readme auth spotify-refresh-token` and store it as a repo secret |
-| `X_API_KEY` | `generate-profile-metrics`, `probe-full-metrics` | Optional X API key for the repo-owned `metrics-posts.svg` supplemental card via OAuth 1.0a user-context |
-| `X_API_KEY_SECRET` | `generate-profile-metrics`, `probe-full-metrics` | Optional X API key secret for the repo-owned `metrics-posts.svg` supplemental card |
-| `X_ACCESS_TOKEN` | `generate-profile-metrics`, `probe-full-metrics` | Optional X access token for the repo-owned `metrics-posts.svg` supplemental card |
-| `X_ACCESS_TOKEN_SECRET` | `generate-profile-metrics`, `probe-full-metrics` | Optional X access token secret for the repo-owned `metrics-posts.svg` supplemental card |
+| `X_API_KEY` | `generate-profile-metrics`, `probe-full-metrics` presence check | Optional X API key for the repo-owned `metrics-posts.svg` supplemental card via OAuth 1.0a user-context |
+| `X_API_KEY_SECRET` | `generate-profile-metrics`, `probe-full-metrics` presence check | Optional X API key secret for the repo-owned `metrics-posts.svg` supplemental card |
+| `X_ACCESS_TOKEN` | `generate-profile-metrics`, `probe-full-metrics` presence check | Optional X access token for the repo-owned `metrics-posts.svg` supplemental card |
+| `X_ACCESS_TOKEN_SECRET` | `generate-profile-metrics`, `probe-full-metrics` presence check | Optional X access token secret for the repo-owned `metrics-posts.svg` supplemental card |
 
 ## Related
 
