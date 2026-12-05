@@ -38,16 +38,16 @@ EXPECTED_ACTION_PINS = {
         "v8.0.2",
     ),
     "actions/setup-python": (
-        "5fda3b95a4ea91299a34e894583c3862153e4b97",
-        "v7.0.0",
+        "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "v7.1.0",
     ),
     "actions/upload-artifact": (
         "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
         "v7.0.2",
     ),
     "astral-sh/setup-uv": (
-        "ae62891fec2bb8e7d6c99fc78c9fec3a63790f8d",
-        "v10.0.0",
+        "36300bab3f61b84e19f32b6bd26b7897f3c7e951",
+        "v10.4.2",
     ),
     "lowlighter/metrics": (
         "65836723097537a54cd8eb90f61839426b4266b6",

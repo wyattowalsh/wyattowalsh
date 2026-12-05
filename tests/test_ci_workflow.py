@@ -21,12 +21,12 @@ EXPECTED_ACTION_PINS = {
         "v7.0.0",
     ),
     "actions/setup-python": (
-        "5fda3b95a4ea91299a34e894583c3862153e4b97",
-        "v7.0.0",
+        "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "v7.1.0",
     ),
     "astral-sh/setup-uv": (
-        "ae62891fec2bb8e7d6c99fc78c9fec3a63790f8d",
-        "v10.0.0",
+        "36300bab3f61b84e19f32b6bd26b7897f3c7e951",
+        "v10.4.2",
     ),
     "pnpm/action-setup": (
         "0977fd99725f1db4007ccb2928dbb4e90d06cc86",

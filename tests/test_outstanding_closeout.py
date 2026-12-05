@@ -924,8 +924,8 @@ def test_action_pins_stay_on_the_accepted_shas() -> None:
 
     expected = {
         "astral-sh/setup-uv": (
-            "ae62891fec2bb8e7d6c99fc78c9fec3a63790f8d",
-            "v10.0.0",
+            "36300bab3f61b84e19f32b6bd26b7897f3c7e951",
+            "v10.4.2",
         ),
         "actions/upload-artifact": (
             "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
