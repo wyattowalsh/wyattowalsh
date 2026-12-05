@@ -74,3 +74,14 @@ Verify: `git diff origin/main -- .github/workflows` from `dev` shows no setup-uv
 - The manual probe becomes less diagnostic. That is the accepted privacy fact.
 - The daily cron on `main` and the billing lock stay broken on purpose. Task 9.5 stays unchecked.
 - `fact-dependabot-dev` is not fully automated. Closing the PRs is a `gh` check after the push.
+
+## December 5 dev qualification
+
+The follow-up started from a clean GitHub checkout of `origin/dev` at `97dbf317eb978b83b3494e50002008d9e96bac13`. Archive and Git connectivity checks passed. The previous checkout, including its untracked Grok workflow, is preserved for recovery.
+
+- The targeted Python lock refresh cleared the Linux Python 3.13 audit for all 90 audited packages. The docs production audit also reports zero known vulnerabilities. The Action reviews retained the matching checkout and artifact pins, updated setup-python and setup-uv to verified upstream tags, and rejected the older setup-uv SHA in PR #17. PRs #17 and #18 target `main`.
+- The integrated Python suite passed 1,748 tests with 95.53% coverage. The two opt-in badge tests ran separately. Locked lint, Actionlint, strict OpenSpec validation, and the worktree whitespace checks passed. Offline aggregate generation verified both banners, the QR PNG, the two distinct typographic word clouds, copied README and gallery, and unchanged source assets.
+- The frozen docs install, 71 tests, type generation, typecheck, production build, and route smoke passed on Node 24.21.0 and pnpm 11.21.0. The Vercel test used real Git history to verify first deployments, missing and unrelated bases, generated-only commits, and docs changes that precede generated commits. The local docs server returned the checked-in showcase manifest byte for byte.
+- The scoped Lightning CSS upgrade preserves native search highlighting and eliminates the two CSS parser warnings. A clean production build still emits one nonfatal Node DEP0205 warning from Tailwind's `module.register()` loader.
+- The exact published `dev` baseline passed both live badge tests. Browser checks passed for the 24 projects, four metric panels, contacts, QR, and gallery at 390 and 1280 pixels. The gallery served six stills with reduced motion and six animations with normal motion. These results apply to the published baseline SHA.
+- GitHub recorded both CI and updater runs for the baseline `dev` SHA as billing-blocked before jobs started. Candidate CI, updater task 9.5, refreshed hosted assets, the Vercel Preview, and the hosted generated-only skip require separate hosted evidence. Default-profile badge acceptance, roster selection, immutable media hosting, production Redis, and credential owner actions remain separate decisions.
