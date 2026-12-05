@@ -1,13 +1,13 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/img/banner-dark.svg">
-    <img src=".github/assets/img/banner.svg" alt="Hey, GitHub! Exploring technology, one commit at a time." width="100%"/>
+    <img src=".github/assets/img/banner.svg" alt="Generative artwork for Wyatt Walsh’s profile." width="760"/>
   </picture>
 </p>
 
 # Wyatt Walsh
 
-I build open-source tools for exploring NBA data, working with AI agents, and designing light scenes on iPhone.
+I build open-source tools for NBA data, AI agents, and designing light scenes on iPhone.
 
 <!-- README:TOP_BADGES:START -->
 <p align="center">
@@ -18,12 +18,19 @@ I build open-source tools for exploring NBA data, working with AI agents, and de
 </p>
 <!-- README:TOP_BADGES:END -->
 
-[Projects](#featured-projects)&nbsp;· [Metrics](#metrics)&nbsp;· [Skills](#my-tech-stack)&nbsp;· [Word&nbsp;clouds](#word-clouds)&nbsp;· [Writing](#latest-blog-posts)&nbsp;· [Living&nbsp;art&nbsp;gallery](LIVING_ART.md)&nbsp;· [Connect](#connect)
+<p align="center">
+  <a href="#featured-projects">Projects</a> · <a href="#metrics">Metrics</a> ·
+  <a href="#my-tech-stack">Skills</a> · <a href="#word-clouds">Word clouds</a> ·
+  <a href="#latest-blog-posts">Writing</a> · <a href="#connect">Connect</a>
+</p>
 
-<p align="center"><img src=".github/assets/img/readme/sep-featured.svg" alt="" width="100%" loading="lazy"/></p>
+<p align="center">
+  <strong><a href="LIVING_ART.md">Living art gallery</a></strong> · Six generative timelapses of my GitHub history.
+</p>
+
+<p align="center"><img src=".github/assets/img/readme/sep-featured.svg" alt="" width="760" loading="lazy"/></p>
 
 ## Featured Projects
-
 
 <!-- README:FEATURED_PROJECTS:START -->
 <details>
@@ -67,10 +74,9 @@ I build open-source tools for exploring NBA data, working with AI agents, and de
 <p align="center"><sub>GitHub repository data as of November 21, 2026.</sub></p>
 <!-- README:FEATURED_PROJECTS:END -->
 
-<p align="center"><img src=".github/assets/img/readme/sep-metrics.svg" alt="" width="100%" loading="lazy"/></p>
+<p align="center"><img src=".github/assets/img/readme/sep-metrics.svg" alt="" width="760" loading="lazy"/></p>
 
 ## Metrics
-
 
 <!-- README:METRICS:START -->
 **August 27, 2026** · GitHub, WakaTime and Spotify
@@ -253,7 +259,7 @@ The most recent play appears first.
 <!-- WakaTime SVG is rendered from .github/assets/img/wakatime.svg -->
 <!--END_SECTION:waka-->
 
-<p align="center"><img src=".github/assets/img/readme/sep-tech.svg" alt="" width="100%" loading="lazy"/></p>
+<p align="center"><img src=".github/assets/img/readme/sep-tech.svg" alt="" width="760" loading="lazy"/></p>
 
 <!-- README:TECH_STACK:START -->
 <details>
@@ -527,10 +533,9 @@ The most recent play appears first.
 
 <!-- README:TECH_STACK:END -->
 
-<p align="center"><img src=".github/assets/img/readme/sep-clouds.svg" alt="" width="100%" loading="lazy"/></p>
+<p align="center"><img src=".github/assets/img/readme/sep-clouds.svg" alt="" width="760" loading="lazy"/></p>
 
 ## Word Clouds
-
 
 <!-- README:FREQUENCIES:START -->
 Most common topics and primary languages among my starred repositories. One repository can have several topics.
@@ -583,7 +588,7 @@ Most common topics and primary languages among my starred repositories. One repo
 </details>
 <!-- README:FREQUENCIES:END -->
 
-<p align="center"><img src=".github/assets/img/readme/sep-blog.svg" alt="" width="100%" loading="lazy"/></p>
+<p align="center"><img src=".github/assets/img/readme/sep-blog.svg" alt="" width="760" loading="lazy"/></p>
 
 ## Latest Blog Posts
 
@@ -610,7 +615,7 @@ Most common topics and primary languages among my starred repositories. One repo
 <a href="https://w4w.dev/feed.xml">Subscribe via RSS</a>
 <!-- README:BLOG_POSTS:END -->
 
-<p align="center"><img src=".github/assets/img/readme/sep-qr.svg" alt="" width="100%" loading="lazy"/></p>
+<p align="center"><img src=".github/assets/img/readme/sep-qr.svg" alt="" width="760" loading="lazy"/></p>
 
 ## Connect
 
@@ -619,19 +624,23 @@ Most common topics and primary languages among my starred repositories. One repo
 <!-- README:CONTACT_LINKS:END -->
 
 <details>
-<summary>Scan my contact card on another device</summary>
+<summary>Scan my contact card</summary>
 
 <a href=".github/assets/img/qr.png"><img src=".github/assets/img/qr.png" alt="QR code containing Wyatt Walsh’s contact card. Open the full-size code." width="240"/></a>
 
 </details>
 
+<details>
+<summary>Profile activity</summary>
+
 <p align="center">
   <img src="https://custom-icon-badges.demolab.com/badge/dynamic/json?url=https%3A%2F%2Fhitscounter.dev%2Fapi%2Fhit%3Furl%3Dhttps%253A%252F%252Fgithub.com%252Fwyattowalsh%252Fwyattowalsh%26output%3Djson&query=%24.total_hits&label=views&style=for-the-badge&color=7c3aed&labelColor=161b22&logo=telescope&logoColor=white" alt="Profile views"/>
-</p>
-<p align="center">
+
   <a href="https://github.com/wyattowalsh/wyattowalsh/actions/workflows/profile-updater.yml">
     <img src="https://github.com/wyattowalsh/wyattowalsh/actions/workflows/profile-updater.yml/badge.svg" alt="Profile Updater"/>
   </a>
 </p>
+
+</details>
 
 [Back to top](#wyatt-walsh)

@@ -208,6 +208,9 @@ def assert_profile_gallery_link(readme: str) -> None:
         == "living art gallery"
     )
     assert links[0].find_parent("details") is None
+    callout = links[0].find_parent("p")
+    assert isinstance(callout, Tag) and callout.select("a") == links
+    assert "Six generative timelapses" in callout.get_text(" ", strip=True)
     assert len(rendered(readme).select('a[href="LIVING_ART.md"]')) == 1
     assert re.search(r"(?m)^I\b", intro)
     assert heading_line_re("Living Art").search(readme) is None
@@ -386,14 +389,13 @@ def test_readme_section_order_and_managed_markers() -> None:
     assert required_tag(intro, "h1").get_text(strip=True) == "Wyatt Walsh"
     assert [
         (" ".join(a.get_text(strip=True).split()), a["href"])
-        for a in intro.select('a[href^="#"], a[href="LIVING_ART.md"]')
+        for a in intro.select('a[href^="#"]')
     ] == [
         ("Projects", "#featured-projects"),
         ("Metrics", "#metrics"),
         ("Skills", "#my-tech-stack"),
         ("Word clouds", "#word-clouds"),
         ("Writing", "#latest-blog-posts"),
-        ("Living art gallery", "LIVING_ART.md"),
         ("Connect", "#connect"),
     ]
     assert readme.index("<!-- README:TOP_BADGES:END -->") < positions[0]
@@ -660,10 +662,11 @@ def test_contact_actions_precede_the_expandable_full_size_qr() -> None:
     assert qr is not None and qr.get("src") == ".github/assets/img/qr.png"
     assert qr.get("width") == "240" and str(qr.get("alt", "")).strip()
     assert doc.select_one('a[href="#wyatt-walsh"]') is not None
-    assert (
-        doc.select_one('a[href$="actions/workflows/profile-updater.yml"] > img')
-        is not None
-    )
+    status = required_tag(doc, 'a[href$="actions/workflows/profile-updater.yml"] > img')
+    activity = status.find_parent("details")
+    assert isinstance(activity, Tag) and not activity.has_attr("open")
+    assert required_tag(activity, "summary").get_text(strip=True) == "Profile activity"
+    assert activity.select_one('img[src*="hitscounter.dev"]') is not None
 
 
 @pytest.mark.parametrize(

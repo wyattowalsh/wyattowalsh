@@ -1222,7 +1222,7 @@ def test_finalize_applies_waka_before_readme_sections() -> None:
     banner_idx = readme.index('src=".github/assets/img/banner.svg"')
     badges_start = readme.index("<!-- README:TOP_BADGES:START -->")
     featured_start = readme.index("<!-- README:FEATURED_PROJECTS:START -->")
-    gallery_link = readme.index("](LIVING_ART.md)")
+    gallery_link = readme.index('href="LIVING_ART.md"')
     assert banner_idx < badges_start < gallery_link < featured_start
     assert_profile_gallery_link(readme)
 
