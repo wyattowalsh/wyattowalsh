@@ -10,6 +10,7 @@ from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
+from defusedxml import ElementTree
 
 from scripts.config import PublicProjectStats, ReadmeProfileCards, load_config
 from scripts.profile_card_snapshot import apply_snapshot
@@ -31,6 +32,7 @@ SNAPSHOT = ROOT / "tests/fixtures/profile-cards.json"
 SHARED = Path(".github/assets/img/readme")
 PROFILE = SHARED.with_name("readme-profile")
 DOCS = Path("docs/public/showcase")
+SVG = "{http://www.w3.org/2000/svg}"
 
 
 @pytest.fixture
@@ -70,21 +72,31 @@ def test_recorded_profile_is_complete_repeatable_and_scoped(settings):
     assert len(assets) == 29
     assert md.count('width="360" alt=') == 24
     assert all(
-        b'viewBox="0 0 360 228"' in svg
+        b'viewBox="0 0 360 216"' in svg
+        and b'class="rc-glass"' in svg
+        and b'width="80" height="48"' in svg
         for path, svg in assets.items()
         if path.name.startswith("project-")
     )
     assert "79 stars, 20 forks." in md and "Python 98%, Jupyter Notebook 2%." in md
     assert "GitHub repository data as of November 21, 2026." in md
-    assert md.count('width="360" height="152"') == 5
+    assert md.count(f'src="{PROFILE.as_posix()}/blog-') == 5
     assert md.count(" · Apr 26, 2026") == 4
     assert md.count("Find a project by topic") == 1
     assert "prior badges" in md and not DOCS.exists()
     for name in ("NYC-recs", "hue-board", "soundlab"):
         assert md.count(f"https://github.com/wyattowalsh/{name}") == 2
-    assert all(
-        b"data:image/" in svg for p, svg in assets.items() if p.name.startswith("blog-")
-    )
+    for path, svg in assets.items():
+        if path.name.startswith("blog-"):
+            root = ElementTree.fromstring(svg)
+            original = ElementTree.parse(SHARED / path.name).getroot()
+            assert root.get("viewBox") == original.get("viewBox")
+            assert root.find(f".//{SVG}image").get("width") == "110"
+            assert b"url(#footer-div-grad)" in svg
+            descriptions = f".//{SVG}text[@class='blog-desc']"
+            assert [line.text for line in root.findall(descriptions)] == [
+                line.text for line in original.findall(descriptions)
+            ]
     apply_snapshot(SNAPSHOT)
     assert assets == {p: p.read_bytes() for p in PROFILE.iterdir()}
     assert md == readme.read_text()
@@ -271,7 +283,25 @@ def test_normal_article_refresh_removal_and_preservation(settings):
     assert first is not None and "Über [Research]" in first and "M" * 200 in first
     cards = list(PROFILE.glob("blog-*.svg"))
     assert len(cards) == 2
-    assert any("…" in card.read_text() for card in cards)
+    with_long_title = next(
+        svg
+        for p in cards
+        if (svg := ElementTree.parse(p).getroot())
+        .findtext(SVG + "title", "")
+        .startswith("Über [Research]")
+    )
+    description = " ".join(
+        node.text or ""
+        for node in with_long_title.findall(SVG + "text")
+        if node.get("class") == "blog-desc"
+    )
+    assert description == "An article about statistics."
+    assert "M" * 200 in with_long_title.findtext(SVG + "title", "")
+    assert all(
+        "M" * 40 not in (node.text or "")
+        for node in with_long_title.findall(SVG + "text")
+        if node.get("class") == "blog-title"
+    )
     validate_retained_articles(first, PROFILE)
     with pytest.raises(ValueError, match="Invalid retained article card"):
         validate_retained_articles(
@@ -299,6 +329,24 @@ def test_normal_article_refresh_removal_and_preservation(settings):
         validate_retained_articles(first, PROFILE)
     with pytest.raises(ValueError, match="no published article block"):
         validate_retained_articles("", PROFILE)
+
+
+def test_previous_compact_article_remains_valid_during_feed_failure(settings):
+    PROFILE.mkdir(parents=True)
+    asset = PROFILE / "blog-prior.svg"
+    asset.write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="360" height="152" '
+        'viewBox="0 0 360 152"><title>Prior article</title></svg>'
+    )
+    markup = (
+        f'<img src="{asset.as_posix()}" alt="Prior article · Oct 1, 2026"'
+        ' width="360" height="152"/>'
+    )
+    validate_retained_articles(markup, PROFILE)
+    with pytest.raises(ValueError, match="Invalid retained article card"):
+        validate_retained_articles(
+            markup.replace('height="152"', 'height="151"'), PROFILE
+        )
 
 
 def test_invalid_roster_and_article_are_rejected(settings):

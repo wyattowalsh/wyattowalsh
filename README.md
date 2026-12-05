@@ -11,14 +11,16 @@ I build open-source tools for exploring NBA data, working with AI agents, and de
 
 <!-- README:TOP_BADGES:START -->
 <p align="center">
-  <a href="https://w4w.dev"><img src=".github/assets/img/readme-profile/connect-w4w-dev.svg" width="115" height="44" alt="Wyatt Walsh’s website, w4w.dev"/></a>
-  <a href="https://linkedin.com/in/wyattowalsh"><img src=".github/assets/img/readme-profile/connect-linkedin.svg" width="115" height="44" alt="Wyatt Walsh on LinkedIn"/></a>
-  <a href="https://www.kaggle.com/wyattowalsh"><img src=".github/assets/img/readme-profile/connect-kaggle.svg" width="115" height="44" alt="Wyatt Walsh on Kaggle"/></a>
-  <a href="https://x.com/wyattowalsh"><img src=".github/assets/img/readme-profile/connect-x-com.svg" width="115" height="44" alt="Wyatt Walsh on X"/></a>
+  <a href="https://w4w.dev"><img src=".github/assets/img/readme-profile/connect-w4w-dev.svg" width="132" alt="Wyatt Walsh’s website, w4w.dev"/></a>
+  <a href="https://linkedin.com/in/wyattowalsh"><img src=".github/assets/img/readme-profile/connect-linkedin.svg" width="132" alt="Wyatt Walsh on LinkedIn"/></a>
+  <a href="https://www.kaggle.com/wyattowalsh"><img src=".github/assets/img/readme-profile/connect-kaggle.svg" width="132" alt="Wyatt Walsh on Kaggle"/></a>
+  <a href="https://x.com/wyattowalsh"><img src=".github/assets/img/readme-profile/connect-x-com.svg" width="132" alt="Wyatt Walsh on X"/></a>
 </p>
 <!-- README:TOP_BADGES:END -->
 
 [Projects](#featured-projects)&nbsp;· [Metrics](#metrics)&nbsp;· [Skills](#my-tech-stack)&nbsp;· [Word&nbsp;clouds](#word-clouds)&nbsp;· [Writing](#latest-blog-posts)&nbsp;· [Living&nbsp;art&nbsp;gallery](LIVING_ART.md)&nbsp;· [Connect](#connect)
+
+<p align="center"><img src=".github/assets/img/readme/sep-featured.svg" alt="" width="100%" loading="lazy"/></p>
 
 ## Featured Projects
 
@@ -65,6 +67,8 @@ I build open-source tools for exploring NBA data, working with AI agents, and de
 <p align="center"><sub>GitHub repository data as of November 21, 2026.</sub></p>
 <!-- README:FEATURED_PROJECTS:END -->
 
+<p align="center"><img src=".github/assets/img/readme/sep-metrics.svg" alt="" width="100%" loading="lazy"/></p>
+
 ## Metrics
 
 
@@ -72,10 +76,10 @@ I build open-source tools for exploring NBA data, working with AI agents, and de
 **August 27, 2026** · GitHub, WakaTime and Spotify
 
 <p align="center">
-<img src=".github/assets/img/summary-metrics-languages.svg" width="360" alt="Share of repository language bytes. Jupyter Notebook 50%, Python 28%, TypeScript 11% and JavaScript 6%." />
-<img src=".github/assets/img/summary-metrics-habits.svg" width="360" alt="The peak hour for pushed commits was 13:00 UTC. The longest contribution streak was 11 days." />
-<img src=".github/assets/img/summary-wakatime.svg" width="360" alt="WakaTime reported 72 hours 33 minutes over seven days. August 14–27, 2026 averaged 6 hours 50 minutes tracked per day." />
-<img src=".github/assets/img/summary-metrics-music.svg" width="360" alt="External Life - Radio Edit by Frontliner followed Skills - Radio Edit by Ran-D and Frontliner." />
+<picture>
+<source media="(min-width: 768px)" srcset=".github/assets/img/metrics-languages.svg">
+<img src=".github/assets/img/summary-metrics-languages.svg" width="100%" alt="Share of repository language bytes. Jupyter Notebook 50%, Python 28%, TypeScript 11% and JavaScript 6%." loading="lazy"/>
+</picture>
 </p>
 
 <details>
@@ -98,6 +102,13 @@ The percentages measure language bytes in non-fork repositories. The full chart 
 
 </details>
 
+<p align="center">
+<picture>
+<source media="(min-width: 768px)" srcset=".github/assets/img/metrics-habits.svg">
+<img src=".github/assets/img/summary-metrics-habits.svg" width="100%" alt="The peak hour for pushed commits was 13:00 UTC. The longest contribution streak was 11 days." loading="lazy"/>
+</picture>
+</p>
+
 <details>
 <summary>GitHub activity · push hours, pull requests and streaks</summary>
 
@@ -116,6 +127,13 @@ Across these five repositories, the Herfindahl concentration index was 24% (100%
 [Full GitHub activity chart](.github/assets/img/metrics-habits.svg)
 
 </details>
+
+<p align="center">
+<picture>
+<source media="(min-width: 768px)" srcset=".github/assets/img/wakatime.svg">
+<img src=".github/assets/img/summary-wakatime.svg" width="100%" alt="WakaTime reported 72 hours 33 minutes over seven days. August 14–27, 2026 averaged 6 hours 50 minutes tracked per day." loading="lazy"/>
+</picture>
+</p>
 
 <details>
 <summary>WakaTime · tracked time, weekly breakdowns and daily totals</summary>
@@ -202,6 +220,13 @@ The GitHub panel accompanying this snapshot recorded 4,767 contributions in 2026
 
 </details>
 
+<p align="center">
+<picture>
+<source media="(min-width: 768px)" srcset=".github/assets/img/metrics-music.svg">
+<img src=".github/assets/img/summary-metrics-music.svg" width="100%" alt="External Life - Radio Edit by Frontliner followed Skills - Radio Edit by Ran-D and Frontliner." loading="lazy"/>
+</picture>
+</p>
+
 <details>
 <summary>Spotify · nine tracks in listening order</summary>
 
@@ -227,6 +252,8 @@ The most recent play appears first.
 <!--START_SECTION:waka-->
 <!-- WakaTime SVG is rendered from .github/assets/img/wakatime.svg -->
 <!--END_SECTION:waka-->
+
+<p align="center"><img src=".github/assets/img/readme/sep-tech.svg" alt="" width="100%" loading="lazy"/></p>
 
 <!-- README:TECH_STACK:START -->
 <details>
@@ -500,6 +527,8 @@ The most recent play appears first.
 
 <!-- README:TECH_STACK:END -->
 
+<p align="center"><img src=".github/assets/img/readme/sep-clouds.svg" alt="" width="100%" loading="lazy"/></p>
+
 ## Word Clouds
 
 
@@ -554,15 +583,17 @@ Most common topics and primary languages among my starred repositories. One repo
 </details>
 <!-- README:FREQUENCIES:END -->
 
+<p align="center"><img src=".github/assets/img/readme/sep-blog.svg" alt="" width="100%" loading="lazy"/></p>
+
 ## Latest Blog Posts
 
 <!-- README:BLOG_POSTS:START -->
 <p align="center">
-<a href="https://www.w4w.dev/blog/posts/personal-website"><img src=".github/assets/img/readme-profile/blog-personal-website.svg" alt="Personal Website · Apr 26, 2026 · From MDX posts to search results and RSS." width="360" height="152"/></a>
-<a href="https://www.w4w.dev/blog/posts/agents"><img src=".github/assets/img/readme-profile/blog-agents.svg" alt="Agents · Apr 26, 2026 · Portable skills and shared agent configuration." width="360" height="152"/></a>
-<a href="https://www.w4w.dev/blog/posts/proxywhirl"><img src=".github/assets/img/readme-profile/blog-proxywhirl.svg" alt="ProxyWhirl · Feb 13, 2026 · How the pool replaces failed HTTP proxies." width="360" height="152"/></a>
-<a href="https://www.w4w.dev/blog/posts/regularized-linear-regression-models-pt3"><img src=".github/assets/img/readme-profile/blog-implementing-pathwise-coordinate-descent.svg" alt="Implementing Pathwise Coordinate Descent For The Lasso and The Elastic Net In Python Using NumPy · Jan 15, 2021 · Follow the coefficient path with NumPy." width="360" height="152"/></a>
-<a href="https://www.w4w.dev/blog/posts/regularized-linear-regression-models-pt2"><img src=".github/assets/img/readme-profile/blog-using-ridge-regression-to-overcome-drawb.svg" alt="Using Ridge Regression to Overcome Drawbacks of Ordinary Least Squares (OLS) · Jan 14, 2021 · Derive the ridge estimator and fit it in NumPy." width="360" height="152"/></a>
+<a href="https://www.w4w.dev/blog/posts/personal-website"><img src=".github/assets/img/readme-profile/blog-personal-website.svg" alt="Personal Website · Apr 26, 2026 · From MDX posts to search results and RSS." width="360"/></a>
+<a href="https://www.w4w.dev/blog/posts/agents"><img src=".github/assets/img/readme-profile/blog-agents.svg" alt="Agents · Apr 26, 2026 · Portable skills and shared agent configuration." width="360"/></a>
+<a href="https://www.w4w.dev/blog/posts/proxywhirl"><img src=".github/assets/img/readme-profile/blog-proxywhirl.svg" alt="ProxyWhirl · Feb 13, 2026 · How the pool replaces failed HTTP proxies." width="360"/></a>
+<a href="https://www.w4w.dev/blog/posts/regularized-linear-regression-models-pt3"><img src=".github/assets/img/readme-profile/blog-implementing-pathwise-coordinate-descent.svg" alt="Implementing Pathwise Coordinate Descent For The Lasso and The Elastic Net In Python Using NumPy · Jan 15, 2021 · Follow the coefficient path with NumPy." width="360"/></a>
+<a href="https://www.w4w.dev/blog/posts/regularized-linear-regression-models-pt2"><img src=".github/assets/img/readme-profile/blog-using-ridge-regression-to-overcome-drawb.svg" alt="Using Ridge Regression to Overcome Drawbacks of Ordinary Least Squares (OLS) · Jan 14, 2021 · Derive the ridge estimator and fit it in NumPy." width="360"/></a>
 </p>
 
 <details>
@@ -578,6 +609,8 @@ Most common topics and primary languages among my starred repositories. One repo
 
 <a href="https://w4w.dev/feed.xml">Subscribe via RSS</a>
 <!-- README:BLOG_POSTS:END -->
+
+<p align="center"><img src=".github/assets/img/readme/sep-qr.svg" alt="" width="100%" loading="lazy"/></p>
 
 ## Connect
 

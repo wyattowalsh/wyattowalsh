@@ -85,7 +85,6 @@ def read_metric_family(directory: Path, name: str) -> tuple[str, str, date]:
 
 def render_metric_section(directory: Path) -> str:
     cards: list[str] = []
-    disclosures: list[str] = []
     dates: dict[str, date] = {}
     for name in METRIC_NAMES:
         if not any((directory / f).exists() for f in metric_files(name)):
@@ -94,10 +93,13 @@ def render_metric_section(directory: Path) -> str:
             continue
         alt, disclosure, saved = read_metric_family(directory, name)
         dates[name] = saved
-        disclosures.append(disclosure)
+        chart, summary, _ = metric_files(name)
         cards.append(
-            f'<img src=".github/assets/img/summary-{name}.svg" width="360" '
-            f'alt="{escape(alt, quote=True)}" />'
+            '<p align="center">\n<picture>\n'
+            f'<source media="(min-width: 768px)" srcset=".github/assets/img/{chart}">\n'
+            f'<img src=".github/assets/img/{summary}" width="100%" '
+            f'alt="{escape(alt, quote=True)}" loading="lazy"/>\n'
+            f"</picture>\n</p>\n\n{disclosure}"
         )
     if len(set(dates.values())) == 1:
         day = next(iter(dates.values()))
@@ -124,6 +126,4 @@ def render_metric_section(directory: Path) -> str:
             + " · ".join(f"{labels[name]} {saved}" for name, saved in dates.items())
             + "."
         )
-    return "\n\n".join(
-        [note, '<p align="center">\n' + "\n".join(cards) + "\n</p>", *disclosures]
-    )
+    return "\n\n".join([note, *cards])

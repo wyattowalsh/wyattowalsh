@@ -5,6 +5,7 @@ import base64
 import json
 from datetime import date
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from defusedxml import ElementTree
 
@@ -56,13 +57,19 @@ def apply_snapshot(path: Path) -> None:
         ):
             raise ValueError("Invalid source for recorded blog thumbnail")
         root = ElementTree.parse(previous)
-        image = root.find(".//{http://www.w3.org/2000/svg}image")
+        namespace = "{http://www.w3.org/2000/svg}"
+        image = root.find(f".//{namespace}image")
         uri = image.get("href") if image is not None else None
+        description = " ".join(
+            "".join(line.itertext()).strip()
+            for line in root.findall(f".//{namespace}text[@class='blog-desc']")
+        )
+        host = (urlsplit(article["url"]).hostname or "").removeprefix("www.")
         card = SvgCard(
             title=article["title"],
             url=article["url"],
-            lines=(),
-            meta=("Published " + article["published"],),
+            lines=(description,) if description else (),
+            meta=("Published " + article["published"], host),
             background_image=uri,
         )
         cards.append((previous.stem, card))

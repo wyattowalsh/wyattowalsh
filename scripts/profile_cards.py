@@ -13,25 +13,13 @@ from PIL import ImageFont
 
 from .config import PublicProjectStats, ReadmeProfileProject
 from .readme_svg import (
-    CLOCK_ICON_PATH,
-    FORK_ICON_PATH,
-    LANGUAGE_COLORS,
-    LAW_ICON_PATH,
-    REPO_ICON_PATH,
-    STAR_ICON_PATH,
+    SvgBlogCardRenderer,
     SvgCard,
     SvgRepoCardRenderer,
-    _card_shell,
-    _shadow_filter_defs,
+    sanitize_blog_title,
 )
 
-_SURFACE = """
-.paper{fill:#faf8f3;stroke:#cec9bd}.name{fill:#254966}.desc{fill:#324452}
-.meta{fill:#52616d}.solid{fill:#faf8f3}
-@media(prefers-color-scheme:dark){
-.paper{fill:#161b22;stroke:#424952}.name{fill:#bedcf3}
-.desc{fill:#d7dfe7}.meta{fill:#b3c0ca}.solid{fill:#161b22}}
-"""
+_CARD_WIDTH = 360
 
 
 def profile_directory(shared_directory: Path | str) -> Path:
@@ -72,9 +60,15 @@ def validate_retained_articles(block: str, directory: Path) -> None:
         svg = ElementTree.parse(path).getroot()
         title = svg.findtext(ns + "title")
         alt = image.get("alt", "")
+        height = svg.get("height", "")
         if (
             svg.tag != ns + "svg"
-            or svg.get("viewBox") != "0 0 360 152"
+            or svg.get("width") != str(_CARD_WIDTH)
+            or not height.isascii()
+            or not height.isdecimal()
+            or height.startswith("0")
+            or svg.get("viewBox") != f"0 0 {_CARD_WIDTH} {height}"
+            or image.get("height", height) != height
             or not title
             or not (alt == title or alt.startswith(title + " · "))
         ):
@@ -93,162 +87,75 @@ def _display_date(value: date, *, long_month: bool = False) -> str:
     return f"{month} {value.day}, {value.year}"
 
 
-class _ProfileProjectRenderer(SvgRepoCardRenderer):
-    """Reflow the shared GitHub card chrome for a 238px-wide profile column."""
+def _with_card_details(svg: str, title: str, description: str) -> str:
+    # Keep descriptions in the SVG as well as in the Markdown image alternative.
+    root, content = svg.split("\n", maxsplit=1)
+    root = root.replace('role="img"', 'role="img" aria-describedby="card-detail"')
+    return "\n".join(
+        [
+            root,
+            f"<title>{escape(title)}</title>",
+            f'<desc id="card-detail">{escape(description)}</desc>',
+            content,
+            "",
+        ]
+    )
 
-    def __init__(self) -> None:
-        super().__init__(width=360, height=228)
-        # Pillow embeds this font, so CI and local snapshots use identical advances.
-        self.font = ImageFont.load_default(size=19)
 
-    def _wrap(self, value: str) -> list[str]:
-        lines: list[str] = [""]
-        for word in value.split():
-            candidate = (lines[-1] + " " + word).strip()
-            if lines[-1] and self.font.getlength(candidate) > 314:
-                lines.append(word)
-            else:
-                lines[-1] = candidate
-        return lines
+def _project_card(
+    renderer: SvgRepoCardRenderer,
+    design: ReadmeProfileProject,
+    data: PublicProjectStats,
+) -> tuple[str, str]:
+    name = design.full_name.split("/")[1]
+    summary = " ".join(design.description).strip()
+    updated = _display_date(data.updated_on) if data.updated_on else None
+    license_id = (
+        data.license_spdx
+        if data.license_spdx not in {None, "", "NOASSERTION", "OTHER"}
+        else None
+    )
+    counts = f"{data.stars:,} {'star' if data.stars == 1 else 'stars'}"
+    meta = [f"★ {data.stars:,}"]
+    if data.forks is not None:
+        meta.append(f"⑂ {data.forks:,}")
+        counts += f", {data.forks:,} {'fork' if data.forks == 1 else 'forks'}"
+    if updated is not None:
+        meta.append(f"Updated {updated}")
 
-    @staticmethod
-    def _icon(path: str, x: int, y: int) -> str:
-        return (
-            f'<svg x="{x}" y="{y}" width="17" height="17" viewBox="0 0 16 16" '
-            f'fill="var(--meta-color)" aria-hidden="true"><path d="{path}"/></svg>'
-        )
-
-    def _text(self, style: str, x: int, y: int, value: str, width: int = 325) -> str:
-        # Keep the full accessible name even if one identifier exceeds a whole line.
-        if self.font.getlength(value) > width:
-            while value and self.font.getlength(value + "…") > width:
-                value = value[:-1]
-            value = value.rstrip() + "…"
-        return f'<text class="{style}" x="{x}" y="{y}">{escape(value)}</text>'
-
-    def render_project(
-        self, design: ReadmeProfileProject, data: PublicProjectStats
-    ) -> tuple[str, str]:
-        name = design.full_name.split("/")[1]
-        summary = " ".join(design.description).strip()
-        source = data.languages
-        total = sum(source.values())
-        top = sorted(source, key=lambda key: source[key], reverse=True)[:2]
+    total = sum(data.languages.values())
+    top = sorted(data.languages, key=data.languages.__getitem__, reverse=True)[:2]
+    language = top[0] if top else data.language
+    if language not in (None, ""):
+        meta.append(f"lang:{language}")
+    facts = [summary, counts + "."]
+    if top:
         labels = []
-        for language in top:
-            share = 100 * source[language] / total
-            labels.append(
-                (language, f"{language} " + ("<1%" if share < 1 else f"{share:.0f}%"))
-            )
-        if not labels and data.language not in (None, ""):
-            labels.append((data.language, data.language))
-        color = LANGUAGE_COLORS.get(top[0] if top else data.language or "", "#8b949e")
-        updated = _display_date(data.updated_on) if data.updated_on else None
-        license_id = (
-            data.license_spdx
-            if data.license_spdx not in {None, "", "NOASSERTION", "OTHER"}
-            else None
-        )
-        counts = f"{data.stars:,} {'star' if data.stars == 1 else 'stars'}"
-        if data.forks is not None:
-            counts += f", {data.forks:,} {'fork' if data.forks == 1 else 'forks'}"
-        facts = [summary, counts + "."]
-        if labels:
-            facts.append(", ".join(label for _, label in labels) + ".")
-        if updated is not None:
-            facts.append(f"Updated {updated}.")
-        if license_id is not None:
-            facts.append(f"{license_id} license.")
-        detail = " ".join(facts)
-        alt = f"{name}. {detail}"
+        for name_in_bar in top:
+            share = 100 * data.languages[name_in_bar] / total
+            percentage = "<1%" if share < 1 else f"{share:.0f}%"
+            labels.append(f"{name_in_bar} {percentage}")
+        facts.append(", ".join(labels) + ".")
+    elif language not in (None, ""):
+        facts.append(language + ".")
+    if updated is not None:
+        facts.append(f"Updated {updated}.")
+    if license_id is not None:
+        facts.append(f"{license_id} license.")
 
-        desc = self._wrap(summary)
-        shift = max(0, len(desc) - 3) * 24
-        body = [
-            self._icon(REPO_ICON_PATH, 17, 23),
-            self._text(
-                "rc-title", 40, 38, name, 223 if data.thumbnail is not None else 295
-            ),
-        ]
-        body.extend(
-            self._text("rc-desc", 17, 83 + index * 24, line)
-            for index, line in enumerate(desc)
-        )
-        stats = [(STAR_ICON_PATH, f"{data.stars:,}")]
-        if data.forks is not None:
-            stats.append((FORK_ICON_PATH, f"{data.forks:,}"))
-        if license_id is not None:
-            stats.append((LAW_ICON_PATH, license_id))
-        x = 16
-        for icon, label in stats:
-            width = int(self.font.getlength(label))
-            if x + 21 + width > 344:
-                shift += 26
-                x = 16
-            body.extend(
-                [
-                    self._icon(icon, x, 151 + shift),
-                    self._text("rc-meta", x + 21, 166 + shift, label),
-                ]
-            )
-            x += 21 + width + (13 if icon == STAR_ICON_PATH else 12)
-        if updated is not None:
-            if x > 202:
-                shift += 26
-            body.extend(
-                [
-                    self._icon(CLOCK_ICON_PATH, 202, 151 + shift),
-                    self._text("rc-meta", 223, 166 + shift, updated, 126),
-                ]
-            )
-        if source:
-            self._render_lang_bar(body, source, 16, 183 + shift, 328)
-        x = 15
-        for language, label in labels:
-            width = int(self.font.getlength(label))
-            if x > 15 and x + 11 + width > 351:
-                x = 15
-                shift += 24
-            dot = LANGUAGE_COLORS.get(language, "#8b949e")
-            body.extend(
-                [
-                    f'<circle cx="{x + 4}" cy="{207 + shift}" r="4" fill="{dot}"/>',
-                    self._text("rc-meta", x + 11, 213 + shift, label, 329),
-                ]
-            )
-            x += 11 + width + 9
-        height = self.height + shift
-        css = (
-            self._build_css(color) + "\n.rc-title{font-size:20px}"
-            ".rc-desc,.rc-meta,.rc-lang-label{font-size:18.5px}\n"
-        )
-        thumb_clip = (
-            '<clipPath id="thumb-clip"><rect x="278" y="16" '
-            'width="64" height="42" rx="6"/></clipPath>'
-            if data.thumbnail is not None
-            else ""
-        )
-        lines = [
-            f'<svg xmlns="http://www.w3.org/2000/svg" width="360" height="{height}" '
-            f'viewBox="0 0 360 {height}" role="img" aria-labelledby="title detail">',
-            f'<title id="title">{escape(name)}</title>'
-            f'<desc id="detail">{escape(detail)}</desc>',
-            f'<defs><style>{css}</style><clipPath id="card-clip">'
-            f'<rect width="360" height="{height}" rx="10"/></clipPath>'
-            f"{thumb_clip}{_shadow_filter_defs()}</defs>",
-            *_card_shell(360, height, rx=10, accent_fill=color, clip_id="card-clip"),
-        ]
-        if data.thumbnail is not None:
-            lines.extend(
-                [
-                    '<image x="278" y="16" width="64" height="42" '
-                    'preserveAspectRatio="xMidYMid slice" clip-path="url(#thumb-clip)" '
-                    f'href="{escape(data.thumbnail, quote=True)}"/>',
-                    '<rect x="278" y="16" width="64" height="42" rx="6" '
-                    'fill="none" stroke="var(--card-border)" stroke-opacity=".6"/>',
-                ]
-            )
-        return "\n".join([*lines, *body, "</svg>", ""]), alt
+    card = SvgCard(
+        title=name,
+        lines=(summary,),
+        meta=tuple(meta),
+        background_image=data.thumbnail,
+        forks=data.forks,
+        languages=data.languages,
+        license_spdx=license_id,
+    )
+    detail = " ".join(facts)
+    return _with_card_details(
+        renderer.render_card(card), name, detail
+    ), f"{name}. {detail}"
 
 
 def projects_section(
@@ -259,7 +166,7 @@ def projects_section(
     images: bool,
     as_of: date,
 ) -> str:
-    renderer = _ProfileProjectRenderer()
+    renderer = SvgRepoCardRenderer(width=_CARD_WIDTH, height=216)
     topics: dict[str, list[tuple[str, str]]] = defaultdict(list)
     embeds = []
     files = {}
@@ -269,12 +176,12 @@ def projects_section(
         topics[design.topic].append((name, url))
         if images:
             filename = f"project-{name}.svg"
-            files[filename], alt = renderer.render_project(
-                design, metadata[design.full_name]
+            files[filename], alt = _project_card(
+                renderer, design, metadata[design.full_name]
             )
             embeds.append(
                 f'<a href="{url}"><img src="{directory.as_posix()}/{filename}"'
-                f' width="360" alt="{escape(alt, quote=True)}"></a>'
+                f' width="{_CARD_WIDTH}" alt="{escape(alt, quote=True)}"></a>'
             )
     replace_family(directory, "project", files)
     index = [
@@ -306,75 +213,44 @@ def projects_section(
     )
 
 
-def _fit_lines(text: str, widths: Sequence[int], size: int) -> list[str]:
-    """Wrap using Pillow's embedded scalable font. Bound even a single long token."""
+def _bounded_article_words(value: str, *, width: int, size: int) -> str:
+    # The shared renderer wraps at spaces. Bound exceptionally long unbroken
+    # tokens before passing the full summary through its normal word wrapping.
     font = ImageFont.load_default(size=size)
-    words = text.split()
-    lines = []
-    for width in widths:
-        if not words:
-            break
-        line = words.pop(0)
-        while words and font.getlength(line + " " + words[0]) < width:
-            line += " " + words.pop(0)
-        if font.getlength(line) > width or (len(lines) == len(widths) - 1 and words):
-            line = line[:width]
-            while line and font.getlength(line + "…") > width:
-                line = line[:-1]
-            line = line.rstrip() + "…"
-        lines.append(line)
-    return lines
+    bounded = []
+    for word in value.split():
+        if font.getlength(word) > width:
+            word = word[:width]
+            while font.getlength(word + "…") > width:
+                word = word[:-1]
+            word += "…"
+        bounded.append(word)
+    return " ".join(bounded)
 
 
-def _article_svg(card: SvgCard, hook: str, published: str) -> str:
+def _article_svg(
+    renderer: SvgBlogCardRenderer, card: SvgCard, title: str, summary: str
+) -> str:
     image = card.background_image or ""
-    # Embed the bounded data URI from the metadata fetcher as an SVG image.
-    thumb = ""
-    if image.startswith(
+    # The metadata renderer and recorded importer supply self-contained images.
+    if not image.startswith(
         tuple(
             f"data:image/{fmt};base64,"
-            for fmt in (
-                "png",
-                "jpeg",
-                "webp",
-                "gif",
-                "avif",
-                "svg+xml",
-            )
+            for fmt in ("png", "jpeg", "webp", "gif", "avif", "svg+xml")
         )
     ):
-        thumb = (
-            '<image x="280" y="10" width="64" height="38" '
-            'preserveAspectRatio="xMidYMid slice" clip-path="url(#thumb)" '
-            f'href="{escape(image)}"/>'
+        image = ""
+    text_width = 184 if image else 306
+    rendered = renderer.render_card(
+        SvgCard(
+            title=_bounded_article_words(title, width=text_width, size=16),
+            lines=(_bounded_article_words(summary, width=text_width, size=13),),
+            meta=card.meta,
+            background_image=image,
         )
-    widths = (232, 232, 309, 309) if thumb else (309,) * 4
-    lines = _fit_lines(card.title, widths, 20)
-    y0 = 40 if len(lines) <= 2 else 29
-    yhook = 88 if len(lines) <= 2 else y0 + (len(lines) - 1) * 21 + 24
-    titles = "\n".join(
-        f'<text x="16" y="{y0 + i * 21}" class="name">{escape(line)}</text>'
-        for i, line in enumerate(lines)
     )
-    short_hook = next(iter(_fit_lines(hook, (316,), 15)), "")
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="360" height="152"
- viewBox="0 0 360 152" role="img" aria-labelledby="t d">
-<title id="t">{escape(card.title)}</title>
-<desc id="d">{escape(published)}. {escape(hook)}</desc>
-<style>{_SURFACE}
-.name{{font:700 18px Georgia,"Times New Roman",serif}}
-.desc{{font:14.5px Arial,Helvetica,sans-serif}}
-.meta{{font:13.5px Arial,Helvetica,sans-serif}}
-</style>
-<defs><clipPath id="thumb">
-<rect x="280" y="10" width="64" height="38" rx="4"/></clipPath></defs>
-<rect x="1" y="1" width="358" height="150" rx="7" class="paper"/>
-{thumb}
-{titles}
-<text x="16" y="{yhook}" class="desc">{escape(short_hook)}</text>
-<text x="16" y="135" class="meta">{escape(published)}</text>
-</svg>
-"""
+    detail = " · ".join(filter(None, (*card.meta, summary)))
+    return _with_card_details(rendered, title, detail)
 
 
 def articles_section(
@@ -385,6 +261,7 @@ def articles_section(
     *,
     images: bool,
 ) -> str:
+    renderer = SvgBlogCardRenderer(width=_CARD_WIDTH, height=150)
     files = {}
     embeds = []
     links = []
@@ -392,7 +269,9 @@ def articles_section(
         url = card.url or ""
         if urlsplit(url).scheme not in ("http", "https") or not urlsplit(url).netloc:
             raise ValueError("Article link requires an absolute HTTP(S) URL")
-        hook = hooks.get(url) or next(iter(card.lines), "")
+        title = sanitize_blog_title(card.title)
+        summary = " ".join(line.strip() for line in card.lines if line.strip())
+        hook = hooks.get(url) or summary
         date_string = next(
             (
                 m.removeprefix("Published ")
@@ -405,16 +284,16 @@ def articles_section(
         if date_string:
             day = date.fromisoformat(date_string)
             stamp = f"{day:%b} {day.day}, {day.year}"
-        caption = " · ".join(filter(None, (card.title, stamp, hook)))
+        caption = " · ".join(filter(None, (title, stamp, hook)))
         filename = f"{name}.svg"
         if images:
-            files[filename] = _article_svg(card, hook, stamp)
+            files[filename] = _article_svg(renderer, card, title, summary or hook)
             embeds.append(
                 f'<a href="{escape(url)}"><img src="{directory.as_posix()}/{filename}" '
-                f'alt="{escape(caption)}" width="360" height="152"/></a>'
+                f'alt="{escape(caption)}" width="{_CARD_WIDTH}"/></a>'
             )
         links.append(
-            f'- <a href="{escape(url)}">{escape(card.title)}</a>'
+            f'- <a href="{escape(url)}">{escape(title)}</a>'
             + (f" · {stamp}" if stamp else "")
         )
     replace_family(directory, "blog", files)

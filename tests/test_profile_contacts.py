@@ -79,19 +79,12 @@ def test_configured_contacts_rebuild_offline_and_match_published_marks() -> None
     assert set(result.files) == {p.name for p in directory.glob("connect-*.svg")}
     for button in buttons:
         img = button.select_one("img")
-        assert (
-            img is not None
-            and img["alt"]
-            and (img["width"], img["height"]) == ("115", "44")
-        )
+        assert img is not None and img["alt"] and img["width"] == "132"
         path = Path(str(img["src"]))
         assert result.files[path.name].encode() == path.read_bytes()
         svg = ElementTree.parse(path).getroot()
-        mark = "{http://www.w3.org/2000/svg}image"
-        assert svg.get("viewBox") == "0 0 115 44"
-        assert svg.find(mark).get("href") == ElementTree.parse(
-            shared / path.name
-        ).getroot().find(mark).get("href")
+        assert svg.get("viewBox") == "0 0 140 130"
+        assert path.read_bytes() == (shared / path.name).read_bytes()
 
 
 def test_contact_refresh_tracks_config_without_touching_other_families(

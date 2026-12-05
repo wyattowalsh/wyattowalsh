@@ -354,8 +354,9 @@ def test_featured_projects_use_visible_profile_cards_and_a_topic_finder() -> Non
         assert image.get("width") == "360" and not image.has_attr("height")
         svg = ElementTree.parse(REPO_ROOT / src).getroot()
         height = int(svg.attrib["height"])
-        assert height >= 228 and svg.get("width") == "360"
+        assert height >= 216 and svg.get("width") == "360"
         assert svg.get("viewBox") == f"0 0 360 {height}"
+        assert svg.find("{http://www.w3.org/2000/svg}image[@width='80']") is not None
         assert image.find_parent("details") is None
         assert name in str(image.get("alt", ""))
     caption = required_tag(doc, "sub").get_text(strip=True)
@@ -407,7 +408,16 @@ def test_section_headings_are_visible_and_identifiable_without_images() -> None:
     headings = [h.get_text(strip=True) for h in doc.select("h2")]
     assert headings == [*_SECTION_TITLES, "Latest Blog Posts", "Connect"]
     assert_tech_stack_dropdown_is_h2(readme)
-    assert not doc.select('img[src*="/sep-"]')
+    rules = doc.select('img[src*="/sep-"]')
+    assert [Path(str(rule["src"])).name for rule in rules] == [
+        "sep-featured.svg",
+        "sep-metrics.svg",
+        "sep-tech.svg",
+        "sep-clouds.svg",
+        "sep-blog.svg",
+        "sep-qr.svg",
+    ]
+    assert all(rule.get("alt") == "" for rule in rules)
 
 
 def assert_metric_panels(readme: str) -> None:
@@ -433,7 +443,12 @@ def assert_metric_panels(readme: str) -> None:
     for name, image, detail in zip(names, images, details, strict=True):
         src = f".github/assets/img/summary-{name}.svg"
         assert image.get("src") == src and (REPO_ROOT / src).is_file()
-        assert image.find_parent("details") is None and image.get("width") == "360"
+        assert image.find_parent("details") is None and image.get("width") == "100%"
+        picture = image.find_parent("picture")
+        assert isinstance(picture, Tag)
+        wide = required_tag(picture, "source")
+        assert wide["media"] == "(min-width: 768px)"
+        assert wide["srcset"] == f".github/assets/img/{name}.svg"
         assert len(str(image.get("alt", "")).strip()) > 20
         assert not detail.has_attr("open") and detail.select("table")
         full = detail.select_one(f'a[href=".github/assets/img/{name}.svg"]')
@@ -467,7 +482,8 @@ def assert_blog_cards(blog: str) -> None:
         src = str(image["src"])
         assert src.startswith(".github/assets/img/readme-profile/blog-")
         assert (REPO_ROOT / src).is_file()
-        assert image.get("width") == "360" and image.get("height") == "152"
+        assert image.get("width") == "360"
+        assert 'class="blog-title"' in (REPO_ROOT / src).read_text(encoding="utf-8")
         title, date, hook = str(image["alt"]).split(" · ", 2)
         assert title == link.get_text(strip=True)
         assert link.parent is not None and date in link.parent.get_text()
@@ -595,7 +611,7 @@ def test_profile_links_full_word_clouds_and_two_frequency_tables() -> None:
     for kind, label, img in zip(
         ("topics", "languages"),
         ("Topics", "Primary languages"),
-        doc.select("img"),
+        doc.select("a > img"),
         strict=True,
     ):
         src = f".github/assets/img/wordcloud_typographic_by_{kind}.svg"
@@ -636,7 +652,7 @@ def test_contact_actions_precede_the_expandable_full_size_qr() -> None:
         image = required_tag(link, "img")
         src = f".github/assets/img/readme-profile/connect-{slug}.svg"
         assert image.get("src") == src and (REPO_ROOT / src).is_file()
-        assert image.get("width") == "115" and image.get("height") == "44"
+        assert image.get("width") == "132"
         assert str(image.get("alt", "")).strip()
     disclosure = doc.select_one("details")
     assert disclosure is not None and not disclosure.has_attr("open")
