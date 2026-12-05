@@ -13,6 +13,23 @@ the existing admin and admin-API matcher surface.
 - **WHEN** a request targets `/admin/:path*` or `/api/admin/:path*`
 - **THEN** Proxy SHALL enforce the existing configured, authenticated, and unauthenticated route behavior
 
+### Requirement: Docs build skipping compares against the last successful deployment
+The Vercel ignore step SHALL compare the current candidate with the last
+successful deployment for the branch and restrict that comparison to docs
+inputs, excluding generated showcase assets.
+
+#### Scenario: Only generated showcase or root profile changes
+- **WHEN** the deployment base is an available ancestor and docs inputs are identical
+- **THEN** the ignore step SHALL skip the build
+
+#### Scenario: A generated commit follows a docs change
+- **WHEN** docs inputs differ from the deployment base even if the candidate's immediate parent includes that change
+- **THEN** the ignore step SHALL build the candidate
+
+#### Scenario: No trusted deployment base
+- **WHEN** the deployment base is missing, unreadable, or outside the candidate's ancestry
+- **THEN** the ignore step SHALL build the candidate
+
 ### Requirement: Telemetry storage mode is explicit
 The docs application SHALL expose `disabled`, `filesystem`, and `redis` telemetry modes. Development SHALL default to `filesystem`; production SHALL default to `disabled`. Redis mode SHALL require explicit backend selection, complete credentials, and an injected approved adapter; until that optional adapter exists, Redis SHALL remain unavailable and SHALL NOT fall back to filesystem storage.
 

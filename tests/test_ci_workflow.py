@@ -165,4 +165,8 @@ def test_docs_typecheck_generates_owned_types_and_allows_only_esbuild() -> None:
     assert scripts["typecheck"] == ("pnpm typegen && tsc --noEmit --incremental false")
 
     workspace = yaml.safe_load(DOCS_WORKSPACE_PATH.read_text(encoding="utf-8"))
-    assert workspace == {"packages": ["."], "allowBuilds": {"esbuild": True}}
+    assert workspace == {
+        "packages": ["."],
+        "allowBuilds": {"esbuild": True},
+        "overrides": {"@tailwindcss/node@4.2.2>lightningcss": "1.33.0"},
+    }

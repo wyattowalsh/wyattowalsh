@@ -3,3 +3,7 @@ packages:
 
 allowBuilds:
   esbuild: true
+
+overrides:
+  # Fumadocs search uses ::highlight(), supported in Lightning CSS 1.33.
+  '@tailwindcss/node@4.2.2>lightningcss': 1.33.0

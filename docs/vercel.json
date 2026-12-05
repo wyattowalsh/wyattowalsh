@@ -1,4 +1,4 @@
 {
   "framework": "nextjs",
-  "ignoreCommand": "git diff HEAD^ HEAD --quiet -- . ':(exclude)public/showcase'"
+  "ignoreCommand": "test -n \"${VERCEL_GIT_PREVIOUS_SHA:-}\" && git merge-base --is-ancestor -- \"$VERCEL_GIT_PREVIOUS_SHA\" HEAD 2>/dev/null && git diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" HEAD -- . ':(exclude)public/showcase' || exit 1"
 }

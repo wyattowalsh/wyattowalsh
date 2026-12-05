@@ -29,6 +29,9 @@
 - [x] 4.3 Update docs and environment examples for shipped modes
 - [x] 4.4 Re-run frozen tests, typecheck, production build, route smoke, and production dependency audit
 
+- [x] 4.5 Compare Vercel docs changes against the last successful deployment and prove the ignore rule locally for first, generated-only, docs-only, and mixed deployments
+- [ ] 4.6 Prove a Vercel Preview for the qualified dev candidate and separately verify that a generated-only deployment is skipped
+
 ## 5. Optional Redis Extension
 
 - [ ] 5.1 Obtain explicit provider, region, cost, retention, and activation approval
