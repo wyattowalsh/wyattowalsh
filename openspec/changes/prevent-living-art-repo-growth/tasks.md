@@ -6,9 +6,9 @@
 
 ## 2. Media Optimization
 
-- [ ] 2.1 Benchmark shared encoder, palette, dithering, and duplicate-frame settings in temporary outputs
-- [ ] 2.2 Tune ferrofluid, genetic, inkgarden, lenia, physarum, and topography independently
-- [ ] 2.3 Select and integrate only size/fidelity Pareto winners
+- [x] 2.1 Benchmark shared encoder, palette, dithering, and duplicate-frame settings in temporary outputs
+- [x] 2.2 Evaluate settings independently for ferrofluid, genetic, inkgarden, lenia, physarum, and topography
+- [x] 2.3 Select settings that meet the byte, runtime, and fidelity criteria. The benchmark supports the existing settings for all six styles.
 
 ## 3. Growth Prevention
 
